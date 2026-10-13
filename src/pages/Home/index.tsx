@@ -37,12 +37,12 @@ export const Home: React.FC<{}> = () => {
         <Grid item xs={12} md={8}>
           <Box>
             <a
-              href="https://youtu.be/zzf6C0clLTs"
+              href="https://youtu.be/jZOiRU_tCWQ"
               target="_blank"
               rel="noopener noreferrer"
             >
               <img
-                src="https://res.cloudinary.com/dsooxiydo/image/upload/v1788456950/RIO_3RO_TERCERO_ARRIBA_800X90_q7epqw.gif"
+                src="https://res.cloudinary.com/dsooxiydo/image/upload/v1791896267/800X90_1_ztrtnh.gif"
                 alt="Publicidad Gobierno de Córdoba"
                 style={{
                   width: "100%",
