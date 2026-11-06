@@ -34,6 +34,25 @@ export const SanitizedHtml: React.FC<SanitizedHtmlProps> = ({
 
     doc.querySelectorAll("br").forEach((br) => br.remove());
 
+    // Citas: el editor genera un <blockquote> por línea. Se descartan las
+    // vacías y se unen las consecutivas en una sola cita destacada.
+    doc.querySelectorAll("blockquote").forEach((quote) => {
+      if (!quote.textContent?.trim()) quote.remove();
+    });
+    doc.querySelectorAll("blockquote").forEach((quote) => {
+      if (!quote.isConnected) return;
+      const lines = [quote.innerHTML];
+      let next = quote.nextElementSibling;
+      while (next && next.tagName === "BLOCKQUOTE") {
+        const following = next.nextElementSibling;
+        lines.push(next.innerHTML);
+        next.remove();
+        next = following;
+      }
+      quote.className = "cita-destacada";
+      quote.innerHTML = lines.map((line) => `<div>${line}</div>`).join("");
+    });
+
     const tweetIds: string[] = [];
     const mediaMap: { [key: string]: JSX.Element } = {};
 
@@ -274,8 +293,49 @@ export const SanitizedHtml: React.FC<SanitizedHtmlProps> = ({
 
   const { htmlWithInjectedAds, remainingAdsHtml } = injectAdsEveryThreeParagraphs(modifiedHtml, category);
 
+  // Formato destacado para citas (blockquote), ej: frases de un entrevistado
+  const citaStyles = `
+    blockquote.cita-destacada {
+      position: relative;
+      margin: 24px 0;
+      padding: 20px 24px 20px 64px;
+      background: rgba(255, 140, 0, 0.12);
+      border-left: 5px solid #ff8c00;
+      border-radius: 4px 12px 12px 4px;
+      font-size: 1.15em;
+      font-style: italic;
+      line-height: 1.5;
+      text-align: left;
+    }
+    blockquote.cita-destacada::before {
+      content: "\\201C";
+      position: absolute;
+      top: 2px;
+      left: 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 64px;
+      font-style: normal;
+      line-height: 1;
+      color: #ff8c00;
+    }
+    blockquote.cita-destacada div + div {
+      margin-top: 8px;
+    }
+    @media (max-width: 600px) {
+      blockquote.cita-destacada {
+        padding: 18px 16px 16px 48px;
+        font-size: 1.05em;
+      }
+      blockquote.cita-destacada::before {
+        left: 10px;
+        font-size: 52px;
+      }
+    }
+  `;
+
   return (
     <Box sx={{ mt: 2 }}>
+      <style>{citaStyles}</style>
       <Typography
         component="div"
         style={{
